@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
-// ===== PROGRAM UTAMA (Kode 6) =====
 public class Main {
     public static void main(String[] args) {
         Menu nasi = new Menu("Nasi goreng", 13000, 5);
@@ -32,7 +31,7 @@ public class Main {
     }
 }
 
-// ===== SINGLETON (Kode 1) =====
+
 final class PengelolaAntrean {
     private static final PengelolaAntrean instansi =
             new PengelolaAntrean();
@@ -73,6 +72,7 @@ class LayananPemesanan {
         return new Pesanan(nomor, item);
     }
 }
+
 
 // ===== Subsistem yang dipakai Facade =====
 class LayananStok {

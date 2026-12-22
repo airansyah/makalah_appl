@@ -1,4 +1,4 @@
-#let judul   = "Penggunaan Design Pattern pada Sistem Manajemen Pemesanan Kantin Kampus  Berbasis Antrean Digital"
+#let judul   = "Penggunaan Design Pattern pada Sistem Manajemen Pemesanan Kantin Kampus Berbasis Antrean Digital"
 #let penulis = (
   (nama: "Airansyah Muhafiz Halizamni", nim: "103012500332"),// bagian identitas diri
 )
@@ -36,7 +36,9 @@
 }
 #show heading.where(level: 2): it => block(above: 0.9cm, below: 0.45cm, sticky: true,
   grid(columns: (1cm, 1fr), counter(heading).display(it.numbering), it.body))
-#show heading.where(level: 3): it => block(above: 0.65cm, below: 0.35cm, sticky: true,
+#show heading.where(level: 3): it => block(above: 0.75cm, below: 0.4cm, sticky: true,
+  grid(columns: (1.25cm, 1fr), counter(heading).display(it.numbering), it.body))
+#show heading.where(level: 4): it => block(above: 0.6cm, below: 0.35cm, sticky: true,
   text(style: "italic", it.body))
 
 // ---------- GAMBAR, TABEL, KODE 
@@ -55,8 +57,8 @@
 // potongan kode boleh terbagi ke halaman berikutnya
 #show figure.where(kind: raw): set block(breakable: true)
 #show figure.where(kind: raw): it => block(above: 0.6cm, below: 0.7cm, width: 100%, breakable: true, {
-  align(center, block(sticky: true, below: 0.35cm, it.caption))
-  it.body
+  block(sticky: true, below: 0.35cm, it.body)
+  align(center, it.caption)
 })
 #set table(stroke: none, inset: (x: 5pt, y: 5pt))
 #show table: it => rapat(text(size: 10.5pt, hyphenate: false, it))
@@ -80,7 +82,7 @@
     stack(..daftar.map(s => box(height: baris, inset: (x: 4pt), align(horizon + left, s))))
   }
   place(dx: x * 1cm, dy: y * 1cm, block(width: w * 1cm, fill: white, stroke: 0.7pt, spacing: 0pt, stack(
-    block(width: 100%, height: if stereo == none { 0.6cm } else { 0.9cm }, fill: rgb("#f6e3e3"), stroke: 0.7pt,
+    block(width: 100%, height: if stereo == none { 0.6cm } else { 0.9cm }, fill: white, stroke: 0.7pt,
       align(center + horizon, {
         if stereo != none [«#stereo»\ ]
         strong(nama)
@@ -164,11 +166,11 @@
 
 #heading(level: 1, numbering: none)[Kata Pengantar]
 
-Puji syukur diucapkan kehadirat Allah Swt atas segala rahmat-Nya sehingga makalah yang berjudul "#judul" dapat tersusun sampai selesai. Makalah ini disusun untuk memenuhi tugas mata kuliah Analisis dan Perancangan Perangkat Lunak.
+Penulis memanjatkan puji syukur ke hadirat Allah Swt. atas rahmat-Nya sehingga makalah yang berjudul "#judul" dapat diselesaikan. Makalah ini disusun untuk memenuhi tugas mata kuliah Analisis dan Perancangan Perangkat Lunak.
 
-Makalah ini membahas pengertian _design pattern_, pengelompokannya, serta penggunaan lima pola pada satu kasus yang dekat dengan kehidupan mahasiswa, yaitu pemesanan makanan di kantin kampus. Setiap pola dijelaskan mulai dari masalah yang muncul, rancangan kelasnya, contoh kodenya, sampai konsekuensi pemakaiannya.
+Makalah ini membahas konsep dan pengelompokan _design pattern_, penggunaan lima pola pada sistem pemesanan kantin, serta manfaat dan risiko penggunaannya. Setiap pola dijelaskan berdasarkan masalah, solusi, dan konsekuensinya.
 
-Penulis berterima kasih kepada dosen pengampu dan semua pihak yang telah membantu. Kritik dan saran yang membangun sangat penulis harapkan untuk perbaikan makalah ini.
+Penulis mengucapkan terima kasih kepada dosen pengampu dan semua pihak yang telah membantu penyusunan makalah ini. Penulis mengharapkan kritik dan saran yang membangun untuk memperbaiki makalah ini.
 
 #v(0.6cm)
 #align(right, block(align(left)[#set par(first-line-indent: 0pt)
@@ -181,7 +183,7 @@ Penulis berterima kasih kepada dosen pengampu dan semua pihak yang telah membant
   #set par(first-line-indent: 0pt, leading: 0.5em, spacing: 0.5em)
   #show outline.entry: it => link(it.element.location(), it.indented(
     if it.prefix() == none { none } else { it.prefix() }, it.inner(), gap: 0.35cm))
-  #outline(title: none, depth: 2, indent: 0.6cm)
+  #outline(title: none, depth: 3, indent: 0.6cm)
 ]
 
 // ============================================================
@@ -193,56 +195,76 @@ Penulis berterima kasih kepada dosen pengampu dan semua pihak yang telah membant
 
 == Latar Belakang
 
-Perancangan perangkat lunak yang dapat dipakai ulang bukanlah pekerjaan yang mudah. Seorang perancang harus menemukan pembagian masalah yang tepat sekaligus menjaga rancangan tetap fleksibel dan modular. Oleh karena itu, rancangan yang baik sering kali baru diperoleh setelah melalui beberapa kali percobaan @tim. Padahal, banyak masalah perancangan timbul secara berulang pada proyek yang berbeda. Sebagai contoh, dua sistem yang berbeda sama-sama membutuhkan satu objek pengelola tunggal atau perlu memberi tahu beberapa bagian sistem ketika suatu data berubah.
+Perancangan perangkat lunak yang dapat dipakai ulang bukan pekerjaan yang mudah. Perancang harus menemukan pembagian masalah yang tepat dan menjaga rancangan tetap fleksibel serta modular. Oleh karena itu, rancangan yang baik sering kali baru diperoleh setelah beberapa kali percobaan @tim. Padahal, banyak masalah perancangan muncul secara berulang pada sistem yang berbeda. Sebagai contoh, dua sistem yang berbeda dapat membutuhkan satu objek pengelola tunggal atau mekanisme pemberitahuan ketika suatu data berubah.
 
-Bidang rekayasa lain telah lama menyiasati masalah berulang tersebut dengan cara memakai ulang rancangan yang terbukti berhasil. Perancang mobil, misalnya, tidak memulai setiap rancangannya dari hukum fisika dasar @tim. Dalam rekayasa perangkat lunak, gagasan yang sama diwujudkan melalui design pattern atau pola perancangan. Istilah ini dikenal luas setelah Gamma, Helm, Johnson, dan Vlissides—yang dijuluki Gang of Four (GoF)—membukukan 23 pola perancangan pada tahun 1994 @gof.
+Bidang rekayasa lain telah lama mengatasi masalah berulang tersebut dengan memakai ulang rancangan yang terbukti berhasil. Perancang mobil, misalnya, tidak memulai setiap rancangannya dari hukum fisika dasar @tim. Dalam rekayasa perangkat lunak, gagasan yang sama diwujudkan melalui _design pattern_ atau pola perancangan. Istilah ini dikenal luas setelah Gamma, Helm, Johnson, dan Vlissides, yang dijuluki _Gang of Four_ (GoF), membukukan 23 pola perancangan pada tahun 1994 @gof.
 
-Meski demikian, pengembang tidak cukup hanya mengenal nama dan definisi sebuah pola. Kesulitan yang paling sering muncul adalah menentukan kapan suatu pola benar-benar dibutuhkan dalam sebuah kasus nyata. Karena itu, makalah ini membahas penerapan design pattern melalui satu studi kasus yang dekat dengan lingkungan mahasiswa, yaitu Sistem Manajemen Pemesanan Kantin Kampus Berbasis Antrean Digital. Sistem ini dipilih karena melibatkan alur proses dan interaksi objek yang beragam, mulai dari pemilihan menu, pembayaran melalui QRIS, pembagian nomor antrean per stan, hingga pembaruan status saat pesanan siap diambil.
+Meskipun demikian, pengembang tidak cukup hanya mengenal nama dan definisi sebuah pola. Pengembang juga harus mampu menentukan waktu yang tepat untuk menggunakan pola tersebut. Oleh karena itu, makalah ini membahas penggunaan _design pattern_ melalui satu studi kasus, yaitu Sistem Manajemen Pemesanan Kantin Kampus Berbasis Antrean Digital. Sistem ini dipilih karena melibatkan proses dan interaksi objek yang beragam, mulai dari pemilihan menu, pembayaran melalui QRIS, pemberian nomor antrean setiap stan, hingga pembaruan status pesanan.
 
 == Rumusan Masalah
 
+#block(sticky: true)[#par[Berdasarkan latar belakang tersebut, rumusan masalah dalam makalah ini adalah sebagai berikut.]]
+
 + Bagaimana konsep dan pengelompokan _design pattern_ dalam perancangan perangkat lunak?
 + Bagaimana penggunaan pola Singleton, Facade, Decorator, Observer, dan Iterator pada sistem pemesanan kantin?
-+ Bagaimana manfaat dan risiko penggunaan _design pattern_ dalam perancangan perangkat lunak?
++ Bagaimana pengaruh penggunaan _design pattern_ terhadap perancangan perangkat lunak ditinjau dari manfaat dan risikonya?
 
 == Tujuan
 
-+ Menjelaskan pengertian, unsur, dan pengelompokan _design pattern_.
-+ Menjelaskan penggunaan lima pola tersebut melalui diagram kelas dan contoh kode.
-+ Menjelaskan manfaat dan risiko penggunaan _design pattern_.
+Berdasarkan rumusan masalah tersebut, tujuan penulisan makalah ini adalah sebagai berikut.
+
++ Menjelaskan konsep dan pengelompokan _design pattern_ dalam perancangan perangkat lunak.
++ Menjelaskan penggunaan pola Singleton, Facade, Decorator, Observer, dan Iterator pada sistem pemesanan kantin melalui diagram kelas dan contoh kode.
++ Menjelaskan pengaruh penggunaan _design pattern_ terhadap perancangan perangkat lunak ditinjau dari manfaat dan risikonya.
 
 == Batasan Pembahasan
 
-Pembahasan dibatasi pada lima pola yang mewakili ketiga kelompok GoF. Contoh ditulis dalam bahasa Java dan disederhanakan agar struktur polanya terlihat jelas. Antarmuka pengguna, basis data, dan hubungan ke penyedia QRIS yang sebenarnya tidak termasuk dalam contoh.
+Makalah ini membatasi pembahasan pada lima pola yang mewakili ketiga kelompok GoF. Contoh kode ditulis dalam bahasa Java dan disederhanakan agar struktur setiap pola terlihat jelas. Contoh tersebut tidak mencakup antarmuka pengguna, basis data, dan hubungan dengan penyedia layanan QRIS.
 
-= LANDASAN TEORI
+= Landasan Teori
 
 == Pengertian Design Pattern
 
-_Design pattern_ adalah solusi umum bagi masalah perancangan yang berulang. Pola mengabstraksikan struktur rancangan, yaitu kelas atau objek beserta ketergantungan dan interaksinya, lalu memberinya nama yang jelas @tim. Hal yang dipakai ulang adalah gagasan penyelesaiannya, bukan potongan kodenya. Oleh sebab itu, pola tidak terikat pada bahasa pemrograman tertentu dan tetap harus diterjemahkan oleh pengembang ke dalam konteks aplikasinya.
-
-Pola juga muncul pada tingkat yang berbeda. Pada tingkat kode terdapat _idiom_, pada tingkat sistem terdapat gaya arsitektur seperti _client/server_ dan _layers_, sedangkan _design pattern_ berada di antara keduanya, yaitu pada tingkat subsistem @tim.
+_Design pattern_ adalah solusi umum bagi masalah perancangan yang berulang. Sebuah pola mengabstraksikan struktur rancangan, yaitu kelas atau objek beserta ketergantungan dan interaksinya. Struktur tersebut kemudian diberi nama yang jelas agar mudah dikenali @tim.
 
 == Unsur Design Pattern
 
-Sebuah pola memiliki empat unsur pokok @gof.
+Sebuah pola memiliki empat unsur pokok sebagai berikut @gof.
 
-+ *Nama*, yang menjadi kosakata bersama antarperancang.
-+ *Masalah*, yang menerangkan keadaan ketika pola layak dipakai.
-+ *Solusi*, yang menggambarkan susunan kelas dan objek beserta tanggung jawabnya.
-+ *Konsekuensi*, yang memuat hasil serta untung rugi pemakaian pola.
++ *Nama* berfungsi sebagai kosakata bersama antarperancang.
++ *Masalah* menerangkan keadaan yang membutuhkan pola tersebut.
++ *Solusi* menggambarkan susunan kelas dan objek beserta tanggung jawabnya.
++ *Konsekuensi* memuat hasil, keuntungan, dan kerugian penggunaan pola.
 
-Unsur keempat membantu perancang menimbang apakah sebuah pola sepadan dengan kerumitannya. Pembahasan setiap pola pada Bab III mengikuti urutan masalah, solusi, dan konsekuensi ini.
+== Prinsip Dasar Design Pattern
 
-== Pengelompokan Design Pattern
+Sebagian besar pola GoF didasarkan pada tiga prinsip berikut @gof.
 
-GoF mengelompokkan pola berdasarkan dua hal, yaitu tujuan dan cakupan. Berdasarkan tujuannya, pola terbagi menjadi tiga kelompok.
++ *Pemrograman terhadap antarmuka.* Klien hanya perlu mengetahui operasi yang tersedia. Dengan demikian, pengembang dapat mengganti kelas konkret tanpa mengubah klien.
++ *Pengutamaan komposisi daripada pewarisan.* Pewarisan membuka rincian kelas induk kepada kelas turunan (_white-box reuse_). Sebaliknya, komposisi hanya bergantung pada antarmuka (_black-box reuse_) sehingga susunan objek dapat diubah saat program berjalan.
++ *Delegasi.* Sebuah objek meneruskan pekerjaan kepada objek lain. Prinsip ini membuat rancangan lebih fleksibel, tetapi alur program dapat menjadi lebih sulit dibaca.
 
-- *Creational*, yang mengatur cara objek dibuat sehingga sistem tidak bergantung pada kelas konkret tertentu.
-- *Structural*, yang mengatur cara kelas dan objek disusun menjadi struktur yang lebih besar.
-- *Behavioral*, yang mengatur pembagian tanggung jawab dan komunikasi antarobjek.
+= Pembahasan
 
-Berdasarkan cakupannya, pola kelas bekerja melalui pewarisan yang ditetapkan saat kompilasi, sedangkan pola objek bekerja melalui hubungan antarobjek yang dapat berubah saat program berjalan. @tab-gof memperlihatkan pengelompokan ke-23 pola tersebut. Pola yang dibahas dalam makalah ini dicetak tebal.
+== Konsep dan Pengelompokan Design Pattern
+
+=== Konsep Design Pattern dalam Perancangan
+
+_Design pattern_ menekankan pemakaian ulang gagasan penyelesaian masalah, bukan pemakaian ulang kode. Oleh karena itu, sebuah pola tidak terikat pada bahasa pemrograman tertentu. Pengembang tetap harus menyesuaikan pola tersebut dengan konteks aplikasinya @tim.
+
+Pola terdapat pada beberapa tingkat pengembangan. Tingkat kode memiliki _idiom_, sedangkan tingkat sistem memiliki gaya arsitektur, seperti _client/server_ dan _layers_. _Design pattern_ berada di antara kedua tingkat tersebut, yaitu pada tingkat subsistem @tim.
+
+Berdasarkan unsur pokoknya, penggunaan pola dilakukan melalui tiga langkah. Perancang mula-mula mengenali masalah, kemudian menerapkan solusi yang sesuai, dan akhirnya menilai konsekuensinya. Makalah ini menggunakan urutan tersebut untuk membahas setiap pola pada subbab 3.2.
+
+=== Pengelompokan Design Pattern
+
+GoF mengelompokkan pola berdasarkan tujuan dan cakupannya @gof. Berdasarkan tujuannya, pola terbagi menjadi tiga kelompok sebagai berikut.
+
+- *Pola _creational_* mengatur cara pembuatan objek sehingga sistem tidak bergantung pada kelas konkret tertentu.
+- *Pola _structural_* mengatur cara penyusunan kelas dan objek menjadi struktur yang lebih besar.
+- *Pola _behavioral_* mengatur pembagian tanggung jawab dan komunikasi antarobjek.
+
+Berdasarkan cakupannya, pola terbagi menjadi pola kelas dan pola objek. Pola kelas menggunakan pewarisan yang ditetapkan saat kompilasi, sedangkan pola objek menggunakan hubungan antarobjek yang dapat berubah saat program berjalan. Pengelompokan ke-23 pola tersebut disajikan pada @tab-gof.
 
 #tabel([Pengelompokan 23 pola GoF @gof], (1.9cm, 1fr, 1fr, 1.25fr),
   ..kepala[Cakupan][Creational][Structural][Behavioral],
@@ -253,21 +275,15 @@ Berdasarkan cakupannya, pola kelas bekerja melalui pewarisan yang ditetapkan saa
   [Chain of Responsibility\ Command\ *Iterator*\ Mediator\ Memento\ *Observer*\ State\ Strategy\ Visitor],
 ) <tab-gof>
 
-== Prinsip yang Mendasari Design Pattern
+Pola yang dicetak tebal pada @tab-gof merupakan pola yang digunakan dalam makalah ini. Singleton mewakili kelompok _creational_. Facade dan Decorator mewakili kelompok _structural_. Observer dan Iterator mewakili kelompok _behavioral_.
 
-Sebagian besar pola GoF berpijak pada beberapa prinsip berikut @gof.
+== Penggunaan Design Pattern pada Sistem Pemesanan Kantin
 
-+ *Memprogram terhadap antarmuka, bukan implementasi.* Klien cukup mengetahui operasi yang tersedia. Kelas konkret di baliknya dapat diganti tanpa mengubah klien.
-+ *Mengutamakan komposisi daripada pewarisan.* Pewarisan membuka rincian kelas induk kepada kelas turunan (_white-box reuse_). Komposisi hanya bergantung pada antarmuka (_black-box reuse_) sehingga susunannya dapat diubah saat program berjalan.
-+ *Delegasi.* Sebuah objek meneruskan pekerjaan kepada objek lain. Cara ini luwes, tetapi alur program dapat menjadi lebih sulit dibaca.
+=== Gambaran Kasus dan Pemilihan Pola
 
-= Pembahasan
+Pada sistem pemesanan kantin, mahasiswa memilih menu yang tersedia, menambahkan pelengkap, dan membayar pesanan melalui QRIS. Setelah pembayaran berhasil, sistem memberikan nomor antrean sesuai dengan stan yang dipilih. Penjual kemudian memperbarui status pesanan, dan mahasiswa mengambil makanan setelah pesanan siap.
 
-== Gambaran Kasus dan Pemilihan Pola
-
-Pada sistem pemesanan kantin, mahasiswa melihat menu yang tersedia, menambahkan pelengkap, lalu membayar dengan QRIS. Setelah pembayaran berhasil, sistem memberikan nomor antrean sesuai stan. Penjual memperbarui status pesanan, dan mahasiswa mengambil makanan ketika statusnya sudah siap.
-
-Pemilihan pola dimulai dari masalahnya, bukan dari polanya. @tab-peta merangkum masalah yang ditemukan dalam alur tersebut dan pola yang dipilih untuk menyelesaikannya.
+Alur tersebut menimbulkan lima masalah perancangan. Setiap masalah diselesaikan dengan satu pola yang sesuai. Hubungan antara masalah dan pola disajikan pada @tab-peta.
 
 #tabel([Pemetaan masalah ke pola], (1.45fr, 2.1cm, 1.5fr),
   ..kepala[Masalah pada sistem][Pola][Alasan pemilihan],
@@ -282,15 +298,15 @@ Pemilihan pola dimulai dari masalahnya, bukan dari polanya. @tab-peta merangkum 
   [Hanya menu yang tersedia yang ditampilkan], [Iterator], [Aturan penelusuran dipisahkan dari halaman menu],
 ) <tab-peta>
 
-== Singleton
+=== Penggunaan Pola Singleton
 
-=== Masalah
+==== Masalah
 
-Nomor antrean dihitung untuk setiap stan. Jika dua bagian program masing-masing membuat objek penghitung sendiri, keduanya dapat mengeluarkan nomor yang sama. Variabel global memang dapat diakses dari mana saja, tetapi melanggar enkapsulasi karena nilainya dapat diubah oleh siapa pun.
+Sistem menghitung nomor antrean untuk setiap stan. Jika dua bagian program membuat objek penghitung yang berbeda, kedua objek tersebut dapat menghasilkan nomor yang sama. Variabel global dapat diakses dari seluruh bagian program, tetapi penggunaannya melanggar prinsip enkapsulasi.
 
-=== Solusi
+==== Solusi
 
-Singleton memastikan sebuah kelas hanya memiliki satu instansi dan menyediakan satu titik akses ke instansi tersebut. Caranya, konstruktor dibuat privat, instansi disimpan pada atribut statis, dan klien memperolehnya melalui operasi statis. Pada @gbr-singleton, tanda garis bawah menunjukkan anggota yang bersifat statis.
+Pola Singleton memastikan bahwa sebuah kelas hanya memiliki satu instansi. Pola ini juga menyediakan satu titik akses menuju instansi tersebut. Kelas `PengelolaAntrean` menerapkan pola ini melalui konstruktor privat, atribut statis, dan operasi statis. Struktur kelas tersebut disajikan pada @gbr-singleton. Tanda garis bawah pada gambar menunjukkan anggota yang bersifat statis.
 
 #diagram([Diagram kelas Singleton pada pengelola antrean], 3.1, {
   kotak-uml(0.6, 0.55, 3.6, "LayananPemesanan", operasi: ("+ pesan(stan, menu, item)",))
@@ -301,45 +317,26 @@ Singleton memastikan sebuah kelas hanya memiliki satu instansi dan menyediakan s
   label-uml(5.2, 0.98, [«use»])
 }) <gbr-singleton>
 
-#kode([Kelas `PengelolaAntrean`])[
-```java
-import java.util.HashMap;
-import java.util.Map;
 
-public final class PengelolaAntrean {
-    private static final PengelolaAntrean instansi =
-            new PengelolaAntrean();
-    private final Map<String, Integer> nomorTerakhir =
-            new HashMap<>();
 
-    private PengelolaAntrean() { }
-
-    public static PengelolaAntrean getInstansi() {
-        return instansi;
-    }
-
-    public synchronized int ambilNomor(String stan) {
-        return nomorTerakhir.merge(stan, 1, Integer::sum);
-    }
-}
-```
+#kode([Kelas PengelolaAntrean])[#image("assets/image.png", width : 100%)
 ]
 
-Kata kunci `synchronized` diperlukan karena beberapa mahasiswa dapat memesan pada saat yang sama. Tanpa kata kunci itu, dua _thread_ dapat membaca nomor terakhir yang sama sebelum salah satunya sempat memperbaruinya.
+Kata kunci `synchronized` mencegah dua _thread_ membaca nomor terakhir yang sama secara bersamaan. Pengamanan ini diperlukan karena beberapa mahasiswa dapat memesan pada waktu yang sama.
 
-=== Konsekuensi
+==== Konsekuensi
 
-Pola ini memberikan kendali atas pembuatan objek tanpa menambah variabel global. Namun, ketunggalannya hanya berlaku dalam satu proses aplikasi. Jika sistem kelak dijalankan pada beberapa server, setiap server memiliki instansinya sendiri sehingga nomor ganda dapat muncul kembali. Pada keadaan itu, nomor antrean sebaiknya dijaga oleh basis data. Singleton juga menyulitkan perubahan rancangan apabila kelas tersebut suatu saat membutuhkan banyak instansi.
+Pola Singleton mengendalikan pembuatan objek tanpa menambah variabel global. Akan tetapi, ketunggalan instansi hanya berlaku dalam satu proses aplikasi. Jika sistem dijalankan pada beberapa server, setiap server akan memiliki instansinya sendiri sehingga nomor ganda dapat muncul. Dalam kondisi tersebut, basis data lebih tepat digunakan untuk menjaga nomor antrean.
 
-== Facade
+=== Penggunaan Pola Facade
 
-=== Masalah
+==== Masalah
 
-Satu pemesanan melewati beberapa langkah: memeriksa dan mengurangi stok, memproses pembayaran, lalu mengambil nomor antrean. Jika halaman pemesanan memanggil semua layanan itu secara langsung, halaman tersebut harus mengetahui urutan langkah sekaligus cara membatalkannya ketika pembayaran gagal. Setiap perubahan alur akan ikut mengubah halaman.
+Satu proses pemesanan terdiri atas beberapa langkah, yaitu pengurangan stok, pembayaran, dan pengambilan nomor antrean. Jika halaman pemesanan memanggil setiap layanan secara langsung, halaman tersebut harus mengetahui urutan langkah dan cara pembatalannya. Akibatnya, setiap perubahan alur pemesanan akan mengubah halaman tersebut.
 
-=== Solusi
+==== Solusi
 
-Facade menyediakan satu kelas antarmuka yang menyederhanakan akses ke kumpulan kelas di belakangnya. Pada @gbr-facade, halaman hanya mengenal `LayananPemesanan`, sedangkan pekerjaan sebenarnya tetap dilakukan oleh kelas-kelas subsistem.
+Pola Facade menyediakan satu kelas yang menyederhanakan akses menuju beberapa kelas lain. Halaman pemesanan hanya mengenal kelas `LayananPemesanan`. Kelas tersebut kemudian meneruskan pekerjaan kepada kelas-kelas subsistem. Struktur kelas pada pola ini disajikan pada @gbr-facade.
 
 #diagram([Diagram kelas Facade pada proses pemesanan], 5.85, {
   kotak-uml(0, 0.15, 3.5, "HalamanPemesanan", operasi: ("+ tekanPesan()",))
@@ -353,48 +350,23 @@ Facade menyediakan satu kelas antarmuka yang menyederhanakan akses ke kumpulan k
   garis((8.4, 1.77), (8.4, 2.7), (11.85, 2.7), (11.85, 3.7), putus: true)
 }) <gbr-facade>
 
-#block(breakable: false)[#kode([Kelas `LayananPemesanan` sebagai facade])[
-```java
-class LayananPemesanan {
-    private final LayananStok stok;
-    private final LayananPembayaran pembayaran;
+#kode([Kelas LayananPemesanan sebagai facade])[#image("assets/image-1.png")]
 
-    LayananPemesanan(LayananStok s, LayananPembayaran p) {
-        this.stok = s;
-        this.pembayaran = p;
-    }
+Kelas LayananPemesanan mengembalikan stok ketika pembayaran gagal. Kelas ini juga mengambil nomor antrean hanya setelah pembayaran berhasil. Contoh kode tersebut menganggap hasil pembayaran diterima secara langsung. Pada sistem nyata, penyedia layanan QRIS mengirimkan konfirmasi pembayaran beberapa saat kemudian.
 
-    Pesanan pesan(String stan, Menu menu, ItemPesanan item) {
-        if (!stok.kurangi(menu)) {
-            throw new IllegalStateException("Stok habis");
-        }
-        if (!pembayaran.bayarQris(item.getHarga())) {
-            stok.kembalikan(menu);
-            throw new IllegalStateException("Pembayaran gagal");
-        }
-        int nomor = PengelolaAntrean.getInstansi()
-                                    .ambilNomor(stan);
-        return new Pesanan(nomor, item);
-    }
-}
-```
-]]
+==== Konsekuensi
 
-Perhatikan bahwa stok dikembalikan ketika pembayaran gagal, dan nomor antrean baru diambil setelah pembayaran berhasil. Aturan tersebut kini berada di satu tempat. Pembayaran pada contoh ini dibuat langsung memberikan hasil, sedangkan pada sistem nyata konfirmasi QRIS diterima beberapa saat kemudian dari penyedia layanan.
+Pola Facade menyederhanakan klien dan mengurangi ketergantungannya pada subsistem. Akan tetapi, kelas _facade_ dapat menjadi terlalu besar apabila menampung semua fungsi sistem. Oleh karena itu, kelas LayananPemesanan hanya menangani proses pemesanan.
 
-=== Konsekuensi
+=== Penggunaan Pola Decorator
 
-Klien menjadi lebih sederhana dan tidak bergantung pada subsistem. Risikonya, facade dapat membengkak apabila semua fungsi sistem dimasukkan ke dalamnya. Karena itu, `LayananPemesanan` dibatasi pada urusan pemesanan, sementara pengelolaan menu dan laporan ditangani oleh kelas lain.
+==== Masalah
 
-== Decorator
+Mahasiswa dapat menambahkan telur, keju, atau keduanya pada satu menu. Jika setiap kombinasi dibuat sebagai subkelas, jumlah kelas akan meningkat dengan cepat. Sebagai contoh, tiga jenis pelengkap menghasilkan delapan kemungkinan kombinasi untuk setiap menu, termasuk menu tanpa pelengkap.
 
-=== Masalah
+==== Solusi
 
-Mahasiswa dapat menambahkan telur, keju, atau keduanya pada satu menu. Jika setiap kombinasi dibuat sebagai subkelas, jumlah kelas akan cepat bertambah. Tiga jenis pelengkap saja sudah menghasilkan delapan kemungkinan kombinasi, termasuk tanpa pelengkap, untuk setiap menu.
-
-=== Solusi
-
-Decorator menambahkan tanggung jawab kepada objek saat program berjalan dengan cara membungkusnya. Pembungkus memiliki antarmuka yang sama dengan objek yang dibungkus sehingga klien tidak perlu membedakan keduanya. Pada @gbr-decorator, `Tambahan` mewujudkan `ItemPesanan` sekaligus menyimpan rujukan ke sebuah `ItemPesanan`.
+Pola Decorator menambahkan tanggung jawab kepada sebuah objek dengan cara membungkus objek tersebut. Objek pembungkus dan objek yang dibungkus memiliki antarmuka yang sama. Oleh karena itu, klien dapat memperlakukan kedua objek dengan cara yang sama. Struktur kelas pada pola ini disajikan pada @gbr-decorator. Kelas Tambahan mengimplementasikan antarmuka ItemPesanan dan menyimpan rujukan ke objek `ItemPesanan` lain.
 
 #diagram([Diagram kelas Decorator pada pelengkap menu], 7.95, {
   kotak-uml(4.6, 0, 4.2, "ItemPesanan", stereo: "interface", operasi: ("+ getNama(): String", "+ getHarga(): int"))
@@ -414,52 +386,24 @@ Decorator menambahkan tanggung jawab kepada objek saat program berjalan dengan c
   garis((12.05, 5.95), (12.05, 5.3), (9.7, 5.3), (9.7, 4.65), ujung: "segitiga")
 }) <gbr-decorator>
 
-#kode([Antarmuka `ItemPesanan` dan kelas-kelas decorator])[
-```java
-interface ItemPesanan {
-    String getNama();
-    int getHarga();
-}
-
-abstract class Tambahan implements ItemPesanan {
-    protected final ItemPesanan item;
-
-    protected Tambahan(ItemPesanan item) {
-        this.item = item;
-    }
-}
-
-class TambahTelur extends Tambahan {
-    TambahTelur(ItemPesanan item) { super(item); }
-
-    public String getNama() { return item.getNama() + " + telur"; }
-    public int getHarga()   { return item.getHarga() + 4000; }
-}
-
-class TambahKeju extends Tambahan {
-    TambahKeju(ItemPesanan item) { super(item); }
-
-    public String getNama() { return item.getNama() + " + keju"; }
-    public int getHarga()   { return item.getHarga() + 3000; }
-}
-```
+#kode([Antarmuka ItemPesanan dan kelas-kelas decorator])[#image("assets/image-2.png")
 ]
 
-Kelas `Menu` berperan sebagai objek dasar. Ungkapan `new TambahKeju(new TambahTelur(nasi))` membentuk rantai tiga objek. Ketika `getHarga()` dipanggil, permintaan diteruskan sampai ke `Menu`, lalu setiap pembungkus menambahkan harganya masing-masing. Untuk nasi goreng seharga Rp13.000, telur Rp4.000, dan keju Rp3.000, hasilnya adalah Rp20.000. Cara yang sama digunakan pada pustaka `java.io`, misalnya ketika `BufferedReader` membungkus `InputStreamReader` @tim.
+Kelas `Menu` berperan sebagai objek dasar. Ungkapan new TambahKeju(new TambahTelur(nasi)) membentuk rantai yang terdiri atas tiga objek. Operasi getHarga() meneruskan permintaan hingga ke objek Menu, kemudian setiap pembungkus menambahkan harganya. Dengan demikian, nasi goreng seharga Rp13.000 dengan telur seharga Rp4.000 dan keju seharga Rp3.000 menghasilkan harga total Rp20.000. Pustaka java.io juga menerapkan pola ini ketika BufferedReader membungkus InputStreamReader @tim.
 
-=== Konsekuensi
+==== Konsekuensi
 
-Pelengkap baru cukup dibuat sebagai satu kelas dan dapat digabungkan dengan pelengkap lain. Sebagai gantinya, sistem memiliki banyak objek kecil yang mirip sehingga penelusuran kesalahan sedikit lebih sulit. Apabila pelengkap hanya berbeda nama dan harga, daftar pelengkap yang disimpan sebagai data sudah memadai. Decorator lebih tepat ketika setiap pelengkap mempunyai perilaku sendiri, misalnya potongan harga dengan syarat tertentu.
+Pola Decorator memungkinkan penambahan pelengkap baru melalui satu kelas. Akan tetapi, pola ini menghasilkan banyak objek kecil yang serupa sehingga penelusuran kesalahan menjadi lebih sulit. Jika pelengkap hanya berbeda nama dan harga, daftar pelengkap dalam bentuk data sudah memadai. Pola Decorator lebih sesuai apabila setiap pelengkap memiliki perilaku yang berbeda.
 
-== Observer
+=== Penggunaan Pola Observer
 
-=== Masalah
+==== Masalah
 
-Ketika status pesanan berubah, ponsel mahasiswa dan layar antrean di stan harus ikut diperbarui. Jika kelas `Pesanan` memanggil setiap tampilan secara langsung, kelas tersebut harus diubah setiap kali ada tampilan baru.
+Sistem harus memperbarui ponsel mahasiswa dan layar antrean ketika status pesanan berubah. Jika kelas `Pesanan` memanggil setiap tampilan secara langsung, pengembang harus mengubah kelas tersebut setiap kali tampilan baru ditambahkan.
 
-=== Solusi
+==== Solusi
 
-Observer menetapkan hubungan satu ke banyak. Saat keadaan subjek berubah, semua pengamat yang terdaftar diberi tahu secara otomatis. Subjek hanya mengenal antarmuka pengamat, bukan kelas konkretnya, seperti tampak pada @gbr-observer.
+Pola Observer menetapkan hubungan satu ke banyak antara subjek dan pengamat. Subjek memberi tahu semua pengamat yang terdaftar ketika keadaannya berubah. Subjek hanya mengenal antarmuka pengamat dan tidak mengenal kelas konkretnya. Struktur kelas pada pola ini disajikan pada @gbr-observer.
 
 #diagram([Diagram kelas Observer pada status pesanan], 5.75, {
   kotak-uml(0, 0, 5.2, "Pesanan", atribut: ("− nomor: int", "− status: StatusPesanan"),
@@ -474,49 +418,24 @@ Observer menetapkan hubungan satu ke banyak. Saat keadaan subjek berubah, semua 
   garis((12.05, 4.2), (12.05, 3.1), (10.9, 3.1), (10.9, 2.0), ujung: "segitiga", putus: true)
 }) <gbr-observer>
 
-#kode([Bagian utama pola Observer])[
-```java
-interface PengamatPesanan {
-    void perbarui(Pesanan pesanan);
-}
-
-// potongan kelas Pesanan (subjek)
-void setStatus(StatusPesanan baru) {
-    status = baru;
-    beriTahu();
-}
-
-private void beriTahu() {
-    for (PengamatPesanan p : pengamat) p.perbarui(this);
-}
-
-// salah satu pengamat konkret
-class LayarAntrean implements PengamatPesanan {
-    public void perbarui(Pesanan p) {
-        if (p.getStatus() == StatusPesanan.SIAP) {
-            System.out.println("[Layar]  Nomor " + p.getNomor()
-                    + " silakan diambil");
-        }
-    }
-}
-```
+#kode([Bagian utama pola Observer])[#image("assets/image-3.png")
 ]
 
-`LayarAntrean` hanya bereaksi ketika status menjadi `SIAP`, sedangkan `NotifikasiMahasiswa` menampilkan setiap perubahan. Perbedaan ini tidak perlu diketahui oleh `Pesanan`.
+Kelas LayarAntrean hanya menampilkan pemberitahuan ketika status pesanan menjadi SIAP. Sementara itu, kelas NotifikasiMahasiswa menampilkan setiap perubahan status. Kelas Pesanan tidak perlu mengetahui perbedaan perilaku tersebut.
 
-=== Konsekuensi
+==== Konsekuensi
 
-Tampilan baru, misalnya dasbor penjual, dapat ditambahkan tanpa mengubah kelas `Pesanan`. Hal yang perlu diwaspadai adalah pengamat yang tidak pernah dihapus akan tetap menerima pemberitahuan dan menahan memori. Selain itu, urutan pemberitahuan sebaiknya tidak dijadikan andalan. Untuk aplikasi web, pengamat di sisi server masih memerlukan saluran seperti WebSocket agar pemberitahuan sampai ke peramban.
+Pola Observer memungkinkan penambahan tampilan baru tanpa mengubah kelas Pesanan. Akan tetapi, pengamat yang tidak dihapus akan terus menerima pemberitahuan dan menggunakan memori. Pada aplikasi web, sistem juga memerlukan saluran komunikasi, seperti WebSocket, untuk mengirimkan pemberitahuan ke peramban.
 
-== Iterator
+=== Penggunaan Pola Iterator
 
-=== Masalah
+==== Masalah
 
-Halaman menu hanya boleh menampilkan menu yang stoknya masih ada. Jika halaman menelusuri daftar secara langsung, halaman harus mengetahui bahwa menu disimpan dalam sebuah `List` dan mengulang pemeriksaan stok di setiap tempat yang membutuhkannya.
+Halaman menu hanya boleh menampilkan menu yang masih tersedia. Jika halaman tersebut menelusuri daftar menu secara langsung, halaman harus mengetahui cara penyimpanan menu. Halaman tersebut juga harus mengulang pemeriksaan stok pada setiap penelusuran.
 
-=== Solusi
+==== Solusi
 
-Iterator menyediakan cara mengakses elemen suatu kumpulan secara berurutan tanpa membuka cara penyimpanannya. Aturan penelusuran dibungkus dalam kelas tersendiri. Java sudah menyediakan antarmuka `Iterator` dan `Iterable`, sehingga rancangan pada @gbr-iterator cukup mewujudkan keduanya.
+Pola Iterator menyediakan cara untuk mengakses elemen suatu kumpulan secara berurutan tanpa memperlihatkan cara penyimpanannya. Aturan penelusuran ditempatkan dalam kelas tersendiri. Bahasa Java telah menyediakan antarmuka Iterator dan Iterable untuk menerapkan pola ini. Struktur kelas pada pola ini disajikan pada @gbr-iterator.
 
 #diagram([Diagram kelas Iterator pada daftar menu], 5.75, {
   kotak-uml(0.4, 0, 4.8, "Iterable<Menu>", stereo: "interface", operasi: ("+ iterator(): Iterator<Menu>",))
@@ -529,103 +448,33 @@ Iterator menyediakan cara mengakses elemen suatu kumpulan secara berurutan tanpa
   label-uml(6.1, 3.55, [«create»])
 }) <gbr-iterator>
 
-#kode([Kelas `DaftarMenu` dan iteratornya])[
-```java
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.NoSuchElementException;
-
-class DaftarMenu implements Iterable<Menu> {
-    private final List<Menu> isi = new ArrayList<>();
-
-    void tambah(Menu menu) { isi.add(menu); }
-
-    public Iterator<Menu> iterator() {
-        return new IteratorMenuTersedia(isi);
-    }
-}
-
-class IteratorMenuTersedia implements Iterator<Menu> {
-    private final List<Menu> isi;
-    private int posisi = 0;
-
-    IteratorMenuTersedia(List<Menu> isi) { this.isi = isi; }
-
-    public boolean hasNext() {
-        while (posisi < isi.size()
-                && !isi.get(posisi).tersedia()) {
-            posisi++;               // lewati menu yang habis
-        }
-        return posisi < isi.size();
-    }
-
-    public Menu next() {
-        if (!hasNext()) throw new NoSuchElementException();
-        return isi.get(posisi++);
-    }
-}
-```
+#kode([Kelas DaftarMenu dan iteratornya])[#image("assets/image-4.png")
 ]
 
-Halaman cukup menulis `for (Menu m : daftar)`. Operasi `hasNext()` dan `next()` sepadan dengan `isDone()`, `increment()`, dan `getCurrentElement()` pada bentuk umum yang dijelaskan dalam materi kuliah @tim.
+Halaman menu dapat menelusuri daftar melalui perulangan for (Menu m : daftar). Operasi hasNext() dan next() sepadan dengan operasi isDone(), increment(), dan getCurrentElement() pada bentuk umum pola Iterator @tim.
 
-=== Konsekuensi
+==== Konsekuensi
 
-Cara penyimpanan dapat diganti tanpa mengubah halaman, dan urutan lain, misalnya dari harga termurah, dapat dibuat sebagai iterator baru. Untuk penelusuran biasa tanpa aturan khusus, iterator bawaan koleksi Java sudah cukup sehingga kelas sendiri tidak diperlukan. Perlu diingat pula bahwa mengubah isi koleksi ketika sedang ditelusuri dapat menimbulkan kesalahan.
+Pola Iterator memungkinkan perubahan cara penyimpanan tanpa mengubah halaman menu. Pengembang juga dapat menambahkan urutan penelusuran lain melalui kelas iterator baru. Akan tetapi, perubahan isi kumpulan selama penelusuran dapat menimbulkan kesalahan. Untuk penelusuran tanpa aturan khusus, iterator bawaan Java sudah memadai.
 
-== Kerja Sama Antarpola
+=== Penerapan Kelima Pola dalam Satu Program
 
-Kelima pola saling melengkapi dalam satu alur. Iterator menampilkan menu, Decorator menyusun pesanan, Facade menjalankan pemesanan dan memanggil Singleton untuk memperoleh nomor, lalu Observer menyebarkan perubahan status. @kd-main menunjukkan program yang menggabungkan semuanya.
+Kelima pola tersebut saling melengkapi dalam satu alur pemesanan. Iterator menampilkan menu yang tersedia, dan Decorator menyusun pesanan. Facade menjalankan proses pemesanan dan memanggil Singleton untuk memperoleh nomor antrean. Setelah itu, Observer menyebarkan perubahan status pesanan. Program yang menggabungkan kelima pola tersebut disajikan pada @kd-main.
 
-#kode([Program utama])[
-```java
-public class Main {
-    public static void main(String[] args) {
-        Menu nasi = new Menu("Nasi goreng", 13000, 5);
-        DaftarMenu daftar = new DaftarMenu();
-        daftar.tambah(nasi);
-        daftar.tambah(new Menu("Mi ayam", 12000, 0));
-        daftar.tambah(new Menu("Ayam geprek", 15000, 1));
-
-        for (Menu m : daftar) {                          // Iterator
-            System.out.println(m.getNama() + " Rp" + m.getHarga());
-        }
-
-        ItemPesanan item =                               // Decorator
-                new TambahKeju(new TambahTelur(nasi));
-
-        LayananPemesanan layanan = new LayananPemesanan( // Facade
-                new LayananStok(), new LayananPembayaran(true));
-        Pesanan pesanan = layanan.pesan("Stan 1", nasi, item);
-
-        pesanan.tambahPengamat(new NotifikasiMahasiswa()); // Observer
-        pesanan.tambahPengamat(new LayarAntrean());
-        pesanan.setStatus(StatusPesanan.DIPROSES);
-        pesanan.setStatus(StatusPesanan.SIAP);
-    }
-}
-```
+#kode([Program utama])[#image("assets/image-5.png")
 ] <kd-main>
 
-Program tersebut telah dikompilasi dan dijalankan. Keluarannya sebagai berikut.
+Program tersebut menghasilkan keluaran sebagai berikut.
+   
+#align(center,image("assets/image-6.png",width: 70%))
 
-```text
-Nasi goreng Rp13000
-Ayam geprek Rp15000
-QRIS Rp20000 lunas
-[Ponsel] Nasi goreng + telur + keju: DIPROSES
-[Ponsel] Nasi goreng + telur + keju: SIAP
-[Layar]  Nomor 1 silakan diambil
-```
+Menu mi ayam tidak ditampilkan karena stoknya kosong. Harga Rp20.000 diperoleh dari rantai objek pada pola Decorator. Layar antrean hanya menampilkan satu pemberitahuan, yaitu ketika pesanan siap diambil. Hasil tersebut menunjukkan bahwa kelima pola dapat bekerja sama dalam satu program.
 
-Mi ayam tidak tampil karena stoknya nol. Harga Rp20.000 berasal dari rantai decorator, sedangkan pemberitahuan untuk layar antrean hanya muncul sekali, yaitu saat pesanan siap. Pengujian tambahan juga memastikan stok kembali dan nomor antrean tidak terpakai ketika pembayaran gagal, serta 20 _thread_ yang masing-masing mengambil 1.000 nomor menghasilkan hitungan tepat 20.000.
+== Pengaruh Penggunaan Design Pattern
 
-== Manfaat dan Risiko Penggunaan Design Pattern
+=== Manfaat Penggunaan Design Pattern
 
-=== Manfaat
-
-@tab-banding membandingkan bagian yang harus diubah ketika kebutuhan sistem kantin berkembang, tanpa dan dengan pola.
+Penggunaan _design pattern_ membatasi dampak perubahan kebutuhan terhadap rancangan. Perbandingan antara rancangan tanpa pola dan rancangan dengan pola pada sistem kantin disajikan pada @tab-banding.
 
 #tabel([Dampak perubahan kebutuhan pada rancangan], (1.1fr, 1.3fr, 1.3fr),
   ..kepala[Perubahan][Tanpa pola][Dengan pola],
@@ -638,31 +487,33 @@ Mi ayam tidak tampil karena stoknya nol. Harga Rp20.000 berasal dari rantai deco
   [Menampilkan menu dengan urutan lain], [Mengubah perulangan di setiap halaman], [Menambah satu kelas iterator],
 ) <tab-banding>
 
-Selain membatasi dampak perubahan, nama pola menjadi kosakata bersama. Kalimat "pemesanan memakai facade" sudah cukup untuk menyampaikan struktur rancangan kepada anggota tim lain.
+_Design pattern_ juga menyediakan kosakata bersama bagi pengembang. Sebagai contoh, istilah _facade_ sudah cukup untuk menyampaikan struktur rancangan kepada anggota tim lain.
 
-Penelitian juga menunjukkan hasil yang searah, meskipun tidak sama untuk setiap pola. Kevin dan Kurniawan menerapkan lima pola pada sebuah _learning management system_ berbasis Laravel. Rata-rata _maintainability index_ naik dari 63,86 menjadi 69,45, tetapi sekitar 17 kelas baru ikut ditambahkan. Mediator dan Template Method memberikan keuntungan terbesar, sedangkan Singleton hanya menambah jumlah kelas @kevin. Ramadhani dkk. mengganti Chain of Responsibility dengan Observer pada sebuah aplikasi Android dan mendapati _code smell_ berkurang dari 15 menjadi 11 @ramadhani. Kedua penelitian tersebut masing-masing hanya menguji satu aplikasi sehingga hasilnya belum dapat digeneralisasi.
+Beberapa penelitian mendukung manfaat tersebut. Kevin dan Kurniawan menerapkan lima pola pada sebuah _learning management system_ berbasis Laravel. Rata-rata _maintainability index_ sistem tersebut meningkat dari 63,86 menjadi 69,45, tetapi sekitar 17 kelas baru juga ditambahkan. Pola Mediator dan Template Method memberikan keuntungan terbesar, sedangkan pola Singleton hanya menambah jumlah kelas @kevin. Sementara itu, Ramadhani dkk. mengganti pola Chain of Responsibility dengan pola Observer pada sebuah aplikasi Android. Penggantian tersebut mengurangi jumlah _code smell_ dari 15 menjadi 11 @ramadhani. Setiap penelitian tersebut hanya menguji satu aplikasi sehingga hasilnya belum dapat digeneralisasi.
 
-=== Risiko
+=== Risiko Penggunaan Design Pattern
 
-_Design pattern_ bukan obat untuk segala masalah. Beberapa risiko yang perlu diperhatikan adalah sebagai berikut.
+Penggunaan _design pattern_ memiliki tiga risiko sebagai berikut.
 
-+ *Pemakaian yang dipaksakan.* Pola yang diterapkan hanya karena terlihat cocok dapat menghasilkan keputusan rancangan yang keliru @tim.
-+ *Bertambahnya kelas dan lapisan.* Alur program menjadi lebih panjang untuk ditelusuri, terutama bagi anggota tim yang belum mengenal polanya.
-+ *Biaya saat program berjalan.* Komposisi dan delegasi menambah jumlah objek serta pemanggilan operasi.
++ *Penggunaan pola yang tidak sesuai.* Penerapan pola tanpa pertimbangan yang matang dapat menghasilkan keputusan rancangan yang keliru @tim.
++ *Peningkatan kerumitan.* Pola menambah jumlah kelas dan lapisan sehingga alur program menjadi lebih sulit ditelusuri.
++ *Penurunan efisiensi.* Komposisi dan delegasi menambah jumlah objek serta pemanggilan operasi saat program berjalan.
 
-Risiko tersebut dapat dikurangi dengan selalu memulai dari masalah, membandingkan pola dengan solusi yang lebih sederhana, dan mencatat alasan setiap keputusan rancangan.
+Perancang dapat mengurangi risiko tersebut dengan memahami masalah dan membandingkan pola dengan solusi yang lebih sederhana.
 
 = Penutup
 
 == Kesimpulan
 
-+ _Design pattern_ adalah solusi umum bagi masalah perancangan yang berulang. Pola terdiri atas nama, masalah, solusi, dan konsekuensi, serta terbagi menjadi kelompok _creational_, _structural_, dan _behavioral_.
-+ Pada sistem pemesanan kantin, Singleton menjaga nomor antrean, Facade menyederhanakan proses pemesanan, Decorator menyusun pelengkap menu, Observer menyebarkan perubahan status, dan Iterator menelusuri menu yang tersedia. Kelimanya dapat bekerja sama dalam satu alur program.
-+ Manfaat utama pola adalah membatasi dampak perubahan dan menyediakan kosakata bersama. Risikonya adalah bertambahnya kerumitan apabila pola dipakai tanpa masalah yang jelas.
+Berdasarkan pembahasan tersebut, kesimpulan makalah ini adalah sebagai berikut.
+
++ _Design pattern_ merupakan solusi umum bagi masalah perancangan yang berulang. Solusi tersebut menekankan pemakaian ulang gagasan, bukan kode. Berdasarkan tujuannya, GoF mengelompokkan 23 pola menjadi pola _creational_, _structural_, dan _behavioral_. Berdasarkan cakupannya, pola terbagi menjadi pola kelas dan pola objek.
++ Kelima pola digunakan untuk menyelesaikan masalah yang berbeda pada sistem pemesanan kantin. Singleton menjaga nomor antrean, Facade menyederhanakan proses pemesanan, Decorator menyusun pelengkap menu, Observer menyebarkan perubahan status, dan Iterator menelusuri menu yang tersedia.
++ Penggunaan _design pattern_ memberikan manfaat dan risiko bagi perancangan perangkat lunak. Manfaatnya adalah pembatasan dampak perubahan dan penyediaan kosakata bersama. Risikonya adalah penggunaan pola yang tidak sesuai, peningkatan kerumitan, dan penurunan efisiensi.
 
 == Saran
 
-Pengembang sebaiknya memahami masalah terlebih dahulu sebelum memilih pola, lalu memeriksa konsekuensinya. Untuk pengembangan sistem kantin selanjutnya, penyimpanan nomor antrean di basis data dan pemrosesan konfirmasi QRIS secara asinkron perlu dirancang lebih lanjut. Pola lain, seperti State untuk mengatur perpindahan status pesanan yang sah dan Strategy untuk pilihan cara pembayaran, juga layak dikaji.
+Pengembang sebaiknya memahami masalah dan konsekuensi setiap pola sebelum menggunakannya. Pengembangan sistem kantin selanjutnya dapat mencakup penyimpanan nomor antrean dalam basis data dan pemrosesan konfirmasi QRIS secara asinkron. Penelitian selanjutnya juga dapat mengkaji pola lain, seperti State untuk pengaturan status pesanan dan Strategy untuk pemilihan cara pembayaran.
 
 // ============================================================
 #heading(level: 1, numbering: none)[Daftar Pustaka]
