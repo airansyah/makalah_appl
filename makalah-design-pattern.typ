@@ -197,7 +197,7 @@ Penulis mengucapkan terima kasih kepada dosen pengampu dan semua pihak yang tela
 
 Perancangan perangkat lunak yang dapat dipakai ulang bukan pekerjaan yang mudah. Perancang harus menemukan pembagian masalah yang tepat dan menjaga rancangan tetap fleksibel serta modular. Oleh karena itu, rancangan yang baik sering kali baru diperoleh setelah beberapa kali percobaan @tim. Padahal, banyak masalah perancangan muncul secara berulang pada sistem yang berbeda. Sebagai contoh, dua sistem yang berbeda dapat membutuhkan satu objek pengelola tunggal atau mekanisme pemberitahuan ketika suatu data berubah.
 
-Bidang rekayasa lain telah lama mengatasi masalah berulang tersebut dengan memakai ulang rancangan yang terbukti berhasil. Perancang mobil, misalnya, tidak memulai setiap rancangannya dari hukum fisika dasar @tim. Dalam rekayasa perangkat lunak, gagasan yang sama diwujudkan melalui _design pattern_ atau pola perancangan. Istilah ini dikenal luas setelah Gamma, Helm, Johnson, dan Vlissides, yang dijuluki _Gang of Four_ (GoF), membukukan 23 pola perancangan pada tahun 1994 @gof.
+Bidang rekayasa lain telah lama mengatasi masalah berulang tersebut dengan memakai ulang rancangan yang terbukti berhasil. Perancang mobil, misalnya, tidak memulai setiap rancangannya dari hukum fisika dasar @tim. Dalam rekayasa perangkat lunak, gagasan yang sama diwujudkan melalui _design pattern_ atau pola perancangan. Istilah ini dikenal luas melalui buku karya Gamma dkk., yang dijuluki _Gang of Four_ (GoF), yang memuat 23 pola perancangan @tim.
 
 Meskipun demikian, pengembang tidak cukup hanya mengenal nama dan definisi sebuah pola. Pengembang juga harus mampu menentukan waktu yang tepat untuk menggunakan pola tersebut. Oleh karena itu, makalah ini membahas penggunaan _design pattern_ melalui satu studi kasus, yaitu Sistem Manajemen Pemesanan Kantin Kampus Berbasis Antrean Digital. Sistem ini dipilih karena melibatkan proses dan interaksi objek yang beragam, mulai dari pemilihan menu, pembayaran melalui QRIS, pemberian nomor antrean setiap stan, hingga pembaruan status pesanan.
 
@@ -229,7 +229,7 @@ _Design pattern_ adalah solusi umum bagi masalah perancangan yang berulang. Sebu
 
 == Unsur Design Pattern
 
-Sebuah pola memiliki empat unsur pokok sebagai berikut @gof.
+Sebuah pola memiliki empat unsur pokok sebagai berikut @tim.
 
 + *Nama* berfungsi sebagai kosakata bersama antarperancang.
 + *Masalah* menerangkan keadaan yang membutuhkan pola tersebut.
@@ -238,7 +238,7 @@ Sebuah pola memiliki empat unsur pokok sebagai berikut @gof.
 
 == Prinsip Dasar Design Pattern
 
-Sebagian besar pola GoF didasarkan pada tiga prinsip berikut @gof.
+Sebagian besar pola GoF didasarkan pada tiga prinsip berikut @tim.
 
 + *Pemrograman terhadap antarmuka.* Klien hanya perlu mengetahui operasi yang tersedia. Dengan demikian, pengembang dapat mengganti kelas konkret tanpa mengubah klien.
 + *Pengutamaan komposisi daripada pewarisan.* Pewarisan membuka rincian kelas induk kepada kelas turunan (_white-box reuse_). Sebaliknya, komposisi hanya bergantung pada antarmuka (_black-box reuse_) sehingga susunan objek dapat diubah saat program berjalan.
@@ -258,7 +258,7 @@ Berdasarkan unsur pokoknya, penggunaan pola dilakukan melalui tiga langkah. Pera
 
 === Pengelompokan Design Pattern
 
-GoF mengelompokkan pola berdasarkan tujuan dan cakupannya @gof. Berdasarkan tujuannya, pola terbagi menjadi tiga kelompok sebagai berikut.
+GoF mengelompokkan pola berdasarkan tujuan dan cakupannya @tim. Berdasarkan tujuannya, pola terbagi menjadi tiga kelompok sebagai berikut.
 
 - *Pola _creational_* mengatur cara pembuatan objek sehingga sistem tidak bergantung pada kelas konkret tertentu.
 - *Pola _structural_* mengatur cara penyusunan kelas dan objek menjadi struktur yang lebih besar.
@@ -266,7 +266,7 @@ GoF mengelompokkan pola berdasarkan tujuan dan cakupannya @gof. Berdasarkan tuju
 
 Berdasarkan cakupannya, pola terbagi menjadi pola kelas dan pola objek. Pola kelas menggunakan pewarisan yang ditetapkan saat kompilasi, sedangkan pola objek menggunakan hubungan antarobjek yang dapat berubah saat program berjalan. Pengelompokan ke-23 pola tersebut disajikan pada @tab-gof.
 
-#tabel([Pengelompokan 23 pola GoF @gof], (1.9cm, 1fr, 1fr, 1.25fr),
+#tabel([Pengelompokan 23 pola GoF @tim], (1.9cm, 1fr, 1fr, 1.25fr),
   ..kepala[Cakupan][Creational][Structural][Behavioral],
   [Kelas], [Factory Method], [Adapter (kelas)], [Interpreter\ Template Method],
   table.hline(stroke: 0.3pt),
@@ -306,7 +306,7 @@ Sistem menghitung nomor antrean untuk setiap stan. Jika dua bagian program membu
 
 ==== Solusi
 
-Pola Singleton memastikan bahwa sebuah kelas hanya memiliki satu instansi. Pola ini juga menyediakan satu titik akses menuju instansi tersebut. Kelas `PengelolaAntrean` menerapkan pola ini melalui konstruktor privat, atribut statis, dan operasi statis. Struktur kelas tersebut disajikan pada @gbr-singleton. Tanda garis bawah pada gambar menunjukkan anggota yang bersifat statis.
+Pola Singleton memastikan bahwa sebuah kelas hanya memiliki satu instansi. Pola ini juga menyediakan satu titik akses menuju instansi tersebut. Kelas PengelolaAntrean menerapkan pola ini melalui konstruktor privat, atribut statis, dan operasi statis. Struktur kelas tersebut disajikan pada @gbr-singleton. Tanda garis bawah pada gambar menunjukkan anggota yang bersifat statis.
 
 #diagram([Diagram kelas Singleton pada pengelola antrean], 3.1, {
   kotak-uml(0.6, 0.55, 3.6, "LayananPemesanan", operasi: ("+ pesan(stan, menu, item)",))
@@ -322,7 +322,7 @@ Pola Singleton memastikan bahwa sebuah kelas hanya memiliki satu instansi. Pola 
 #kode([Kelas PengelolaAntrean])[#image("assets/image.png", width : 100%)
 ]
 
-Kata kunci `synchronized` mencegah dua _thread_ membaca nomor terakhir yang sama secara bersamaan. Pengamanan ini diperlukan karena beberapa mahasiswa dapat memesan pada waktu yang sama.
+Kata kunci synchronized mencegah dua _thread_ membaca nomor terakhir yang sama secara bersamaan. Pengamanan ini diperlukan karena beberapa mahasiswa dapat memesan pada waktu yang sama.
 
 ==== Konsekuensi
 
@@ -336,7 +336,7 @@ Satu proses pemesanan terdiri atas beberapa langkah, yaitu pengurangan stok, pem
 
 ==== Solusi
 
-Pola Facade menyediakan satu kelas yang menyederhanakan akses menuju beberapa kelas lain. Halaman pemesanan hanya mengenal kelas `LayananPemesanan`. Kelas tersebut kemudian meneruskan pekerjaan kepada kelas-kelas subsistem. Struktur kelas pada pola ini disajikan pada @gbr-facade.
+Pola Facade menyediakan satu kelas yang menyederhanakan akses menuju beberapa kelas lain. Halaman pemesanan hanya mengenal kelas LayananPemesanan. Kelas tersebut kemudian meneruskan pekerjaan kepada kelas-kelas subsistem. Struktur kelas pada pola ini disajikan pada @gbr-facade.
 
 #diagram([Diagram kelas Facade pada proses pemesanan], 5.85, {
   kotak-uml(0, 0.15, 3.5, "HalamanPemesanan", operasi: ("+ tekanPesan()",))
@@ -366,7 +366,7 @@ Mahasiswa dapat menambahkan telur, keju, atau keduanya pada satu menu. Jika seti
 
 ==== Solusi
 
-Pola Decorator menambahkan tanggung jawab kepada sebuah objek dengan cara membungkus objek tersebut. Objek pembungkus dan objek yang dibungkus memiliki antarmuka yang sama. Oleh karena itu, klien dapat memperlakukan kedua objek dengan cara yang sama. Struktur kelas pada pola ini disajikan pada @gbr-decorator. Kelas Tambahan mengimplementasikan antarmuka ItemPesanan dan menyimpan rujukan ke objek `ItemPesanan` lain.
+Pola Decorator menambahkan tanggung jawab kepada sebuah objek dengan cara membungkus objek tersebut. Objek pembungkus dan objek yang dibungkus memiliki antarmuka yang sama. Oleh karena itu, klien dapat memperlakukan kedua objek dengan cara yang sama. Struktur kelas pada pola ini disajikan pada @gbr-decorator. Kelas Tambahan mengimplementasikan antarmuka ItemPesanan dan menyimpan rujukan ke objek ItemPesanan lain.
 
 #diagram([Diagram kelas Decorator pada pelengkap menu], 7.95, {
   kotak-uml(4.6, 0, 4.2, "ItemPesanan", stereo: "interface", operasi: ("+ getNama(): String", "+ getHarga(): int"))
@@ -389,7 +389,7 @@ Pola Decorator menambahkan tanggung jawab kepada sebuah objek dengan cara membun
 #kode([Antarmuka ItemPesanan dan kelas-kelas decorator])[#image("assets/image-2.png")
 ]
 
-Kelas `Menu` berperan sebagai objek dasar. Ungkapan new TambahKeju(new TambahTelur(nasi)) membentuk rantai yang terdiri atas tiga objek. Operasi getHarga() meneruskan permintaan hingga ke objek Menu, kemudian setiap pembungkus menambahkan harganya. Dengan demikian, nasi goreng seharga Rp13.000 dengan telur seharga Rp4.000 dan keju seharga Rp3.000 menghasilkan harga total Rp20.000. Pustaka java.io juga menerapkan pola ini ketika BufferedReader membungkus InputStreamReader @tim.
+Kelas Menu berperan sebagai objek dasar. Ungkapan new TambahKeju(new TambahTelur(nasi)) membentuk rantai yang terdiri atas tiga objek. Operasi getHarga() meneruskan permintaan hingga ke objek Menu, kemudian setiap pembungkus menambahkan harganya. Dengan demikian, nasi goreng seharga Rp13.000 dengan telur seharga Rp4.000 dan keju seharga Rp3.000 menghasilkan harga total Rp20.000. Pustaka java.io juga menerapkan pola ini ketika BufferedReader membungkus InputStreamReader @tim.
 
 ==== Konsekuensi
 
@@ -399,7 +399,7 @@ Pola Decorator memungkinkan penambahan pelengkap baru melalui satu kelas. Akan t
 
 ==== Masalah
 
-Sistem harus memperbarui ponsel mahasiswa dan layar antrean ketika status pesanan berubah. Jika kelas `Pesanan` memanggil setiap tampilan secara langsung, pengembang harus mengubah kelas tersebut setiap kali tampilan baru ditambahkan.
+Sistem harus memperbarui ponsel mahasiswa dan layar antrean ketika status pesanan berubah. Jika kelas Pesanan memanggil setiap tampilan secara langsung, pengembang harus mengubah kelas tersebut setiap kali tampilan baru ditambahkan.
 
 ==== Solusi
 
@@ -480,7 +480,7 @@ Penggunaan _design pattern_ membatasi dampak perubahan kebutuhan terhadap rancan
   ..kepala[Perubahan][Tanpa pola][Dengan pola],
   [Menambah pelengkap baru], [Menambah subkelas untuk setiap kombinasi], [Menambah satu kelas decorator],
   table.hline(stroke: 0.3pt),
-  [Menambah dasbor penjual], [Mengubah kelas `Pesanan`], [Menambah satu kelas pengamat],
+  [Menambah dasbor penjual], [Mengubah kelas Pesanan], [Menambah satu kelas pengamat],
   table.hline(stroke: 0.3pt),
   [Mengubah urutan proses pemesanan], [Mengubah semua halaman yang memanggil layanan], [Mengubah kelas facade],
   table.hline(stroke: 0.3pt),
@@ -489,7 +489,7 @@ Penggunaan _design pattern_ membatasi dampak perubahan kebutuhan terhadap rancan
 
 _Design pattern_ juga menyediakan kosakata bersama bagi pengembang. Sebagai contoh, istilah _facade_ sudah cukup untuk menyampaikan struktur rancangan kepada anggota tim lain.
 
-Beberapa penelitian mendukung manfaat tersebut. Kevin dan Kurniawan menerapkan lima pola pada sebuah _learning management system_ berbasis Laravel. Rata-rata _maintainability index_ sistem tersebut meningkat dari 63,86 menjadi 69,45, tetapi sekitar 17 kelas baru juga ditambahkan. Pola Mediator dan Template Method memberikan keuntungan terbesar, sedangkan pola Singleton hanya menambah jumlah kelas @kevin. Sementara itu, Ramadhani dkk. mengganti pola Chain of Responsibility dengan pola Observer pada sebuah aplikasi Android. Penggantian tersebut mengurangi jumlah _code smell_ dari 15 menjadi 11 @ramadhani. Setiap penelitian tersebut hanya menguji satu aplikasi sehingga hasilnya belum dapat digeneralisasi.
+Sebuah penelitian juga mendukung manfaat tersebut. Ramadhani dkk. mengganti pola Chain of Responsibility dengan pola Observer pada sebuah aplikasi Android. Penggantian tersebut mengurangi jumlah _code smell_ dari 15 menjadi 11 @ramadhani. Akan tetapi, penelitian tersebut hanya menguji satu aplikasi sehingga hasilnya belum dapat digeneralisasi.
 
 === Risiko Penggunaan Design Pattern
 
@@ -520,32 +520,18 @@ Pengembang sebaiknya memahami masalah dan konsekuensi setiap pola sebelum menggu
 #[
   #set par(first-line-indent: 0pt, justify: false, leading: 0.5em, spacing: 0.9em)
   #bibliography(bytes("
-gof:
-  type: book
-  title: '{Design Patterns: Elements of Reusable Object-Oriented Software}'
-  author: ['Gamma, Erich', 'Helm, Richard', 'Johnson, Ralph', 'Vlissides, John']
-  publisher: Addison-Wesley
-  location: Reading, MA
-  date: 1994
 tim:
   type: misc
   title: '{Design Pattern [materi kuliah CAK2AAB3 Analisis dan Perancangan Perangkat Lunak, Fakultas Informatika, Universitas Telkom]}'
   author: { name: Tim Dosen RPL KK SE }
   date: 2024
-kevin:
-  type: article
-  title: '{Analisis Pengaruh Design Pattern Terhadap Pemeliharaan Perangkat Lunak Learning Management System}'
-  author: ['Kevin, Albertus', 'Kurniawan, Hans Christian']
-  date: 2023
-  page-range: 21-31
-  serial-number: { doi: 10.61769/telematika.v18i1.543 }
-  parent: { type: periodical, title: Jurnal Telematika, volume: 18, issue: 1 }
 ramadhani:
   type: article
   title: '{Penerapan Desain Pattern Observer Pada Pengembangan Aplikasi Android (Studi Kasus: Aplikasi KataFilm)}'
   author: ['Ramadhani, Ilham Hadisyah', 'Suharso, Wildan', 'Rizki, Didih']
   date: 2024
   page-range: 1-10
+  serial-number: { doi: 10.22219/repositor.v6i1.31202 }
   parent: { type: periodical, title: REPOSITOR, volume: 6, issue: 1 }
 "), title: none, style: "ieee")
 ]
